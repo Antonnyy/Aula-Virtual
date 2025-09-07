@@ -1,0 +1,66 @@
+/* ← NUEVO: importa Poppins SIEMPRE al inicio */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .shadow-card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* Tipografía y colores base */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    /* ← NUEVO: aplica Poppins globalmente */
+    @apply font-poppins bg-white text-gray-800 antialiased;
+  }
+  a {
+    @apply transition-colors;
+  }
+}
+
+/* Contenedor máximo usado en el diseño */
+.container-max {
+  @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Estados accesibles de foco */
+.focus-ring {
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2;
+}
+
+/* Navbar activo (subrayado inferior) */
+.nav-underline {
+  @apply absolute left-2 right-2 -bottom-0.5 h-0.5 rounded-full bg-primary-600;
+}
+
+/* Tarjetas y sombras suaves */
+.card {
+  @apply rounded-xl bg-white shadow-card;
+}
+
+/* Scrollbar sutil (opcional) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+*::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
