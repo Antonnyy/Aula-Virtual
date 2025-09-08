@@ -62,6 +62,30 @@ export default function Navbar() {
           }`
         }
       >
+        DIPLOMADO
+      </NavLink>
+      <NavLink
+        to="/contacto"
+        className={({ isActive }) =>
+          `text-sm font-semibold transition-colors ${
+            isActive
+              ? "text-yellow-600"
+              : "text-gray-900 hover:text-yellow-600"
+          }`
+        }
+      >
+        ESPECIALIZACIÓN
+      </NavLink>
+          <NavLink
+        to="/contacto"
+        className={({ isActive }) =>
+          `text-sm font-semibold transition-colors ${
+            isActive
+              ? "text-yellow-600"
+              : "text-gray-900 hover:text-yellow-600"
+          }`
+        }
+      >
         CONTACTO
       </NavLink>
 

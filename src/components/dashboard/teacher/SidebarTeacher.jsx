@@ -158,3 +158,4 @@ export default function SidebarTeacher({ open = false, setOpen = () => {} }) {
     </>
   );
 }
+  

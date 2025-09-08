@@ -1,79 +1,222 @@
+import { useState, useMemo } from "react";
+import { useAuth } from "../../context/AuthContext";
+
+const GREEN = "#0e4b25";
+const AMBER = "#e4a041";
+
 export default function ProfileTeacher() {
-    const teacher = {
-      name: "Ariana Muñoz",
-      id: "DOC-2024-9876",
-      email: "ariana.munoz@icaj.edu.pe",
-      phone: "+51 987 654 321",
-      specialty: "Derecho Penal",
-      avatar: "https://i.pravatar.cc/100?img=8",
-    };
-  
-    return (
-      <div className="p-6 max-w-4xl mx-auto">
-        {/* Cabecera */}
-        <div className="flex items-center gap-4 mb-6">
-          <img
-            src={teacher.avatar}
-            alt={teacher.name}
-            className="h-20 w-20 rounded-full object-cover"
-          />
-          <div>
-            <h1 className="text-xl font-bold text-slate-800">{teacher.name}</h1>
-            <p className="text-sm text-slate-600">ID Profesor: {teacher.id}</p>
-            <p className="text-sm text-green-700">{teacher.specialty}</p>
+  const { user, updateProfile } = useAuth();
+
+  // Rellena el formulario con los datos actuales del usuario
+  const [form, setForm] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    dni: user?.dni || "",
+    phone: user?.phone || "",
+    code: user?.code || `ICAJ-PROF-${user?.id || "0000-0000"}`,
+  });
+
+  // Campos de cambio de contraseña (solo UI)
+  const [pwd, setPwd] = useState({ current: "", next: "", confirm: "" });
+
+  const initials = useMemo(() => {
+    const n = (user?.name || "").trim();
+    if (!n) return "PR";
+    const p = n.split(/\s+/);
+    return (p[0]?.[0] || "P") + (p[1]?.[0] || "R");
+  }, [user?.name]);
+
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
+
+  const onChangePwd = (e) => {
+    const { name, value } = e.target;
+    setPwd((p) => ({ ...p, [name]: value }));
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+
+    // Validación mínima de contraseña (UI)
+    if (pwd.next || pwd.confirm || pwd.current) {
+      if (pwd.next.length < 6) {
+        alert("La nueva contraseña debe tener al menos 6 caracteres.");
+        return;
+      }
+      if (pwd.next !== pwd.confirm) {
+        alert("Las contraseñas no coinciden.");
+        return;
+      }
+      // TODO: llamada al backend para cambiar contraseña
+    }
+
+    // Actualiza el contexto (nombre, email, etc.)
+    updateProfile({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      dni: form.dni.trim(),
+      phone: form.phone.trim(),
+      code: form.code.trim(),
+    });
+
+    alert("Cambios guardados (demo).");
+    setPwd({ current: "", next: "", confirm: "" });
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      {/* Card principal */}
+      <section className="rounded-xl bg-white border border-slate-200 shadow-sm">
+        {/* Header con avatar + nombre + rol */}
+        <div className="p-4 flex items-center gap-3 border-b border-slate-200">
+          {/* Avatar (iniciales) */}
+          <div
+            className="h-14 w-14 rounded-full grid place-content-center text-white font-semibold text-lg"
+            style={{ backgroundColor: GREEN }}
+            aria-label="avatar"
+          >
+            {initials}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="font-semibold text-slate-900 truncate">{user?.name || "Profesor"}</h2>
+              <span
+                className="inline-block h-4 w-4 rounded-full"
+                title="Cuenta verificada"
+                style={{ backgroundColor: AMBER }}
+              />
+            </div>
+            <p className="text-xs text-slate-500">
+              ID Profesor: <span className="font-medium">{user?.id || "—"}</span>
+            </p>
           </div>
         </div>
-  
-        {/* Información */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label className="text-sm font-medium text-slate-600">Correo</label>
+
+        {/* Formulario de datos */}
+        <div className="p-4 grid gap-4 md:grid-cols-2">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Nombre completo</label>
+            <input
+              name="name"
+              value={form.name}
+              onChange={onChange}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="Nombre y apellidos"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">DNI</label>
+            <input
+              name="dni"
+              value={form.dni}
+              onChange={onChange}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="71234567"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Correo Electrónico</label>
             <input
               type="email"
-              defaultValue={teacher.email}
-              className="mt-1 w-full rounded border-gray-300 shadow-sm focus:ring-green-700 focus:border-green-700"
+              name="email"
+              value={form.email}
+              onChange={onChange}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="nombre.apellido@icaj.edu.pe"
             />
           </div>
-          <div>
-            <label className="text-sm font-medium text-slate-600">Teléfono</label>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Teléfono</label>
             <input
-              type="text"
-              defaultValue={teacher.phone}
-              className="mt-1 w-full rounded border-gray-300 shadow-sm focus:ring-green-700 focus:border-green-700"
+              name="phone"
+              value={form.phone}
+              onChange={onChange}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="+51 987 654 321"
             />
           </div>
-        </div>
-  
-        {/* Cambiar contraseña */}
-        <div className="border-t pt-4">
-          <h2 className="text-lg font-semibold text-slate-800 mb-3">
-            Cambiar Contraseña
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="text-sm font-medium text-slate-700">Código de Registro</label>
             <input
-              type="password"
-              placeholder="Contraseña actual"
-              className="rounded border-gray-300 shadow-sm focus:ring-green-700 focus:border-green-700"
-            />
-            <input
-              type="password"
-              placeholder="Nueva contraseña"
-              className="rounded border-gray-300 shadow-sm focus:ring-green-700 focus:border-green-700"
-            />
-            <input
-              type="password"
-              placeholder="Confirmar contraseña"
-              className="rounded border-gray-300 shadow-sm focus:ring-green-700 focus:border-green-700"
+              name="code"
+              value={form.code}
+              onChange={onChange}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 bg-slate-50"
+              style={{ outlineColor: GREEN }}
+              placeholder="ICAJ-PROF-2024-12345"
             />
           </div>
         </div>
-  
-        <div className="mt-6">
-          <button className="px-6 py-2 bg-green-900 text-white rounded hover:bg-green-800">
-            Guardar Cambios
-          </button>
+      </section>
+
+      {/* Cambiar contraseña */}
+      <section className="rounded-xl bg-white border border-slate-200 shadow-sm">
+        <div className="px-4 py-3 border-b border-slate-200">
+          <h3 className="font-semibold text-slate-900">Cambiar Contraseña</h3>
         </div>
-      </div>
-    );
-  }
-  
+
+        <div className="p-4 grid gap-4 md:grid-cols-2">
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="text-sm font-medium text-slate-700">Contraseña actual</label>
+            <input
+              type="password"
+              name="current"
+              value={pwd.current}
+              onChange={onChangePwd}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Nueva contraseña</label>
+            <input
+              type="password"
+              name="next"
+              value={pwd.next}
+              onChange={onChangePwd}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Confirmar nueva contraseña</label>
+            <input
+              type="password"
+              name="confirm"
+              value={pwd.confirm}
+              onChange={onChangePwd}
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2"
+              style={{ outlineColor: GREEN }}
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div className="md:col-span-2 flex justify-end">
+            <button
+              type="submit"
+              className="inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold text-white shadow"
+              style={{ backgroundColor: GREEN }}
+            >
+              Guardar Cambios
+            </button>
+          </div>
+        </div>
+      </section>
+    </form>
+  );
+}

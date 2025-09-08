@@ -36,6 +36,19 @@ import MaterialsTeacher from "./pages/Teacher/MaterialsTeacher.jsx";
 import LiveClassesTeacher from "./pages/Teacher/LiveClassesTeacher.jsx";
 import ProfileTeacher from "./pages/Teacher/ProfileTeacher.jsx";
 
+/* Rutas hijas de cursos del docente */
+import ParticipantsTeacher from "./pages/Teacher/cursos/ParticipantsTeacher.jsx";
+import AttendanceTeacher from "./pages/Teacher/cursos/AttendanceTeacher.jsx";
+import GradesTeacher from "./pages/Teacher/cursos/GradesTeacher.jsx";
+import ProgressReportsTeacher from "./pages/Teacher/cursos/ProgressReportsTeacher.jsx";
+
+/* ---------- Panel Admin ---------- */
+import AdminLayout from "./layouts/AdminLayout.jsx";
+import AdminDashboard from "./pages/Admin/AdminDashboard.jsx";
+import AdminUsers from "./pages/Admin/AdminUsers.jsx";
+import AdminCourses from "./pages/Admin/AdminCourses.jsx";
+import AdminAssignments from "./pages/Admin/AdminAssignments.jsx";
+
 /* ---------- Aux ---------- */
 function NotFound() {
   return <h1 className="p-8 text-center text-xl">404 - Página no encontrada</h1>;
@@ -43,26 +56,26 @@ function NotFound() {
 
 /* ---------- Error Boundary simple ---------- */
 function ErrorBoundary({ children }) {
-  return (
-    <div>
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }
 
 export default function App() {
   const { pathname } = useLocation();
-  const isInternal = pathname.startsWith("/aula") || pathname.startsWith("/docente");
+  // Ocultar Navbar/Footer en paneles internos
+  const isInternal =
+    pathname.startsWith("/aula") ||
+    pathname.startsWith("/docente") ||
+    pathname.startsWith("/admin");
 
   return (
     <>
       {!isInternal && <Navbar />}
 
-      {/* En paneles internos NO pongas container/padding aquí */}
+      {/* En paneles internos NO aplicar container/padding aquí */}
       <main className={isInternal ? "" : "container-max py-8"}>
         <ErrorBoundary>
           <Routes>
-            {/* Públicas */}
+            {/* -------- Públicas -------- */}
             <Route path="/" element={<Home />} />
             <Route path="/cursos" element={<Catalog />} />
             <Route path="/cursos/:courseId" element={<CourseDetail />} />
@@ -70,7 +83,7 @@ export default function App() {
             <Route path="/auth/login" element={<Login />} />
             <Route path="/auth/register" element={<Register />} />
 
-            {/* Aula Virtual (Alumno) */}
+            {/* -------- Aula Virtual (Alumno) -------- */}
             <Route
               path="/aula"
               element={
@@ -88,7 +101,7 @@ export default function App() {
               <Route path="perfil" element={<Perfil />} />
             </Route>
 
-            {/* Panel Docente */}
+            {/* -------- Panel Docente -------- */}
             <Route
               path="/docente"
               element={
@@ -101,10 +114,31 @@ export default function App() {
             >
               <Route index element={<DashboardTeacher />} />
               <Route path="cursos" element={<CoursesTeacher />} />
+              <Route path="cursos/:courseId/participantes" element={<ParticipantsTeacher />} />
+              <Route path="cursos/:courseId/asistencia" element={<AttendanceTeacher />} />
+              <Route path="cursos/:courseId/notas" element={<GradesTeacher />} />
+              <Route path="cursos/:courseId/reportes" element={<ProgressReportsTeacher />} />
               <Route path="evaluaciones" element={<ReviewsTeacher />} />
               <Route path="materiales" element={<MaterialsTeacher />} />
               <Route path="clases" element={<LiveClassesTeacher />} />
               <Route path="perfil" element={<ProfileTeacher />} />
+            </Route>
+
+            {/* -------- Panel Admin -------- */}
+            <Route
+              path="/admin"
+              element={
+                <RequireAuth>
+                  <RequireRole role="Admin">
+                    <AdminLayout />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="usuarios" element={<AdminUsers />} />
+              <Route path="cursos" element={<AdminCourses />} />
+              <Route path="asignaciones" element={<AdminAssignments />} />
             </Route>
 
             {/* 404 */}
